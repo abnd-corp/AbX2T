@@ -69,8 +69,8 @@ AbX2T/
 ├── x2t/            Composant moteur : bin/<os-arch>/ et sdkjs/ (non versionnés,
 │                   re-téléchargeables), scripts de sync
 ├── allfontsgen/    Composant polices : sources vendored + build + génération
-└── core-master/    Checkout des sources ONLYOFFICE/core (non versionné, requis
-                    uniquement pour recompiler allfontsgen)
+├── testdata/       Originaux et conversions de démonstration versionnés ; exclus des livrables
+└── core-master/    Checkout optionnel pour rafraîchir les sources vendored ONLYOFFICE/core
 ```
 
 Les binaires ONLYOFFICE (`x2t/bin/`, `x2t/sdkjs/`) ne sont **pas commités** : ils se
@@ -79,4 +79,4 @@ vérifié par [`VERSIONS`](../VERSIONS) (voir [05-composants.md](05-composants.m
 
 ---
 
-*Documentation à jour au commit `1fe36b8`.*
+*Mise à jour : 25 octobre 2026 — vérification des chemins, des prérequis et des livrables.*

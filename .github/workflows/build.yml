@@ -124,9 +124,6 @@ jobs:
           path: testdata/
           if-no-files-found: error
 
-      - name: Assemble versioned testdata examples
-        run: python build/package_test_renders.py --platform ${{ matrix.platform }}
-
       - name: Assemble distribution zip
         shell: bash
         run: |
@@ -150,12 +147,20 @@ jobs:
           esac
           echo "DIST_NAME=$name" >> "$GITHUB_ENV"
 
+      - name: Verify minimal release contents
+        shell: bash
+        run: |
+          python build/check_doc_links.py
+          python build/test_distribution.py
+          exe_name=$(basename '${{ matrix.exe }}')
+          python build/check_distribution.py --archive "dist/$DIST_NAME.zip" --executable-name "$exe_name" --assets src/assets.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.DIST_NAME }}
           path: |
-            dist/*.zip
-            dist/*.sha256
+            dist/${{ env.DIST_NAME }}.zip
+            dist/${{ env.DIST_NAME }}.zip.sha256
           if-no-files-found: error
 
       - name: Attach to the GitHub release (tag builds)
@@ -167,4 +172,4 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           gh release view "$tag" >/dev/null 2>&1 || \
             gh release create "$tag" --title "AbX2T $tag" --generate-notes || true
-          gh release upload "$tag" dist/*.zip dist/*.sha256 --clobber
+          gh release upload "$tag" "dist/$DIST_NAME.zip" "dist/$DIST_NAME.zip.sha256" --clobber

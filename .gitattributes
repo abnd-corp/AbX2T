@@ -43,3 +43,6 @@ x2t/bin/** -text
 *.ods binary
 *.odp binary
 *.odt binary
+
+# Conserver les exemples dans Git, sans les inclure dans les exports source.
+/testdata export-ignore

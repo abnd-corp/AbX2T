@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the single testdata tree as the release example, without duplicating it."""
+"""Package testdata for optional local review; never publish it as a release asset."""
 
 import argparse
 import hashlib

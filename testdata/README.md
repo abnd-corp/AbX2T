@@ -1,7 +1,6 @@
 # Testdata — originaux et conversions
 
-C'est le **seul jeu de données** utilisé en local et fourni comme exemple avec les
-releases. On compare directement `original/` à `converted/`, sans PDF de référence.
+C'est le **seul jeu de données** utilisé en local et conservé dans Git comme exemple. On compare directement `original/` à `converted/`, sans PDF de référence.
 
 ```text
 testdata/
@@ -87,20 +86,20 @@ des formes omis du TXT. Par défaut elles font échouer le corpus ;
 les conserve dans le rapport et bloque tout nouvel échec. Les tests de police et
 CLI n'ont pas cette exception.
 
-## Exemple fourni avec une release
+## Exemples séparés des releases
 
-Le packaging archive **ce dossier `testdata/` tel quel**, avec ses originaux,
-ses sorties, les deux cas de police, les rapports et les attributions :
+Les originaux et les conversions de démonstration restent versionnés et disponibles
+par clonage du dépôt. Les exécutions CI conservent aussi leurs rapports et sorties
+en artefacts `testdata-*`, séparés des assets de release.
 
-```sh
-python3 build/package_test_renders.py --platform macos-arm64
-```
+Une release binaire ne contient ni ce corpus ni ses rendus, même dans une archive
+séparée. Chaque ZIP livré contient un seul exécutable et est accompagné de son
+SHA-256. Le dossier est aussi exclu des exports `git archive` par `export-ignore` :
+cette règle ne retire aucun fichier du suivi Git et ne grise pas `converted/`.
+Pour exécuter les tests, cloner le dépôt plutôt que télécharger un export source.
 
-Seuls le ZIP `Abx2t-testdata-v<core>-<plateforme>.zip` et son SHA-256 vont dans
-`dist/`, à côté de l'archive de l'exécutable. Ce dossier n'accueille pas d'autres
-copies décompressées des conversions. Le futur pipeline de release pourra joindre
-cette archive à la version. Aucun push ni lancement GitHub n'est nécessaire pour
-préparer et contrôler cet ensemble localement.
+Le script `build/package_test_renders.py` reste disponible pour fabriquer une
+archive locale de revue si nécessaire ; il n'est plus appelé par la publication.
 
 Les droits respectifs des documents et de la police sont détaillés dans
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md). La licence du wrapper ne les remplace pas.
