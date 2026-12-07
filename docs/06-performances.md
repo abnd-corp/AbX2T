@@ -1,28 +1,31 @@
 # 06 — Performances et poids
 
-Ordres de grandeur uniquement — les chiffres exacts varient à chaque version du bundle
-ONLYOFFICE et n'ont pas d'intérêt opérationnel.
+Les tableaux donnent des ordres de grandeur, variables selon le bundle et la machine.
+Les mesures exactes, contextualisées par version et plateforme, figurent dans le
+[contrat de livraison](09-livraison.md).
 
 ## Poids
 
 | Quoi | Échelle | Notes |
 |---|---|---|
 | Exécutable distribué (NativeAOT) | ~60 Mo | Dominé à >90 % par `assets.zip` (binaires ONLYOFFICE compressés) ; le wrapper .NET lui-même est marginal |
-| Exécutable fallback JIT | ~100 Mo | `-p:PublishAot=false`, nécessite le runtime .NET |
+| Exécutable fallback JIT | ~100 Mo | `-p:PublishAot=false`, runtime .NET embarqué (`SelfContained=true`) |
 | `resources/` extrait | ~150–200 Mo | Compressé NTFS sur Windows (~moitié sur disque), transparent pour x2t |
 | `allfonts/` | quelques Mo | Dépend du nombre de polices de la machine |
-| Dépôt git cloné | ~10 Mo de sources | Les binaires ONLYOFFICE ne sont pas versionnés (re-téléchargés au build) |
+| Dépôt git cloné | Sources, corpus et historique | Les exemples sont versionnés ; les binaires ONLYOFFICE se téléchargent au build |
 
-Le poids de l'exe n'est pas compressible significativement sans complexifier le code :
-les DLL/frameworks/.so de x2t s'importent statiquement (rien à retirer sans recompiler
-ONLYOFFICE) et alléger le JS ne change presque rien. Décision actée : pas de mécanisme
-d'archive custom pour gagner quelques Mo.
+Le poids vient principalement du moteur et de ses dépendances natives, chargées au
+démarrage. Leur retrait exige d'analyser les dépendances et de revalider les formats
+pris en charge. Toute réduction doit être mesurée avec le corpus. Aucun gain
+supplémentaire n'est démontré ici et une archive custom n'est pas retenue à ce stade.
+Voir le [contrat de livraison](09-livraison.md) et la tâche
+[#20](https://github.com/abnd-corp/AbX2T/issues/20).
 
 ## Vitesse
 
 | Étape | Échelle | Notes |
 |---|---|---|
-| Premier lancement | dizaines de secondes | Extraction (~150–200 Mo) + indexation des polices ; une seule fois par machine/version. La compression NTFS tourne en arrière-plan, sans faire attendre |
+| Premier lancement | dizaines de secondes | Extraction (~150–200 Mo) + indexation des polices ; une seule fois par machine/version. La compression NTFS Windows est synchrone, sous le verrou de préparation |
 | Lancements suivants | instantané | Vérification des marqueurs = quelques lectures de fichiers |
 | Conversion simple (document de quelques pages) | secondes | Coût dominé par le démarrage de x2t (chargement ICU + AllFonts.js) puis la conversion elle-même |
 | Gros document (centaines de pages, images) | minutes | Dépend du **contenu**, pas seulement de la taille du fichier |
@@ -47,4 +50,4 @@ d'archive custom pour gagner quelques Mo.
 
 ---
 
-*Documentation à jour au commit `1fe36b8`.*
+*Mise à jour : 25 octobre 2026 — vérification des chemins, des prérequis et des livrables.*

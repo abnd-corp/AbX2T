@@ -32,11 +32,13 @@ C'est l'opération de maintenance principale. Tout part de [`VERSIONS`](../VERSI
 ## Releases et tags
 
 - Numérotation **alignée sur ONLYOFFICE** : le tag AbX2T reprend
-  `ONLYOFFICE_CORE_BUILD` (ex. `v9.4.0.129`). Règle de lecture : si la version d'AbX2T
+  `ONLYOFFICE_CORE_BUILD` (ex. `v10.0.0.169`). Règle de lecture : si la version d'AbX2T
   est la dernière version ONLYOFFICE, on est à jour.
-- Correctif du wrapper entre deux versions ONLYOFFICE : suffixer (`v9.4.0.129-2`) pour
+- Correctif du wrapper entre deux versions ONLYOFFICE : suffixer (`v10.0.0.169-2`) pour
   ne pas casser la correspondance.
-- Publier avec chaque release les **SHA-256 des exécutables** (SmartScreen/Gatekeeper :
+- Respecter le [contrat de livraison minimal](09-livraison.md) : aucune donnée de
+  test dans les assets de release ; les exemples restent dans Git et les artefacts CI.
+- Publier avec chaque release les **SHA-256 des archives binaires** (SmartScreen/Gatekeeper :
   binaires non signés, l'utilisateur doit pouvoir vérifier ce qu'il télécharge).
 
 ## Veille sécurité
@@ -55,8 +57,9 @@ jamais accumule des CVE connues :
   fichier force son re-téléchargement.
 - Ne **jamais** committer `x2t/bin/`, `x2t/sdkjs/`, `src/assets.zip`, `core-master/`
   (tous gitignorés — reconstructibles).
-- La documentation vit dans `docs/` uniquement ; chaque fichier se termine par le
-  commit auquel il est à jour — le mettre à jour à chaque passe de doc.
+- La documentation générale vit dans `docs/` ; les README de composants et de
+  `testdata/` donnent leurs instructions locales. Indiquer un commit ou une date et
+  le périmètre effectivement vérifié lors des mises à jour.
 
 ## CI
 
@@ -65,9 +68,9 @@ déroule le pipeline complet de [04-build.md](04-build.md) — fetch ONLYOFFICE
 (téléchargement mis en cache, clé = hash de `VERSIONS`), packaging (compile
 allfontsgen depuis les sources vendored si absent), publish NativeAOT, smoke test
 sur l'exe publié, zip + SHA-256 en artefact. Déclenchée sur push main, PR, tag `v*`
-et manuellement (`workflow_dispatch`). **Sur un tag `v*`, les artefacts des trois
-plateformes sont attachés automatiquement à la GitHub release** — c'est le canal de
-production des exécutables (l'AOT ne cross-compile pas).
+et manuellement (`workflow_dispatch`). Sur un tag `v*`, seuls les ZIP binaires et
+leurs SHA-256 sont attachés à la release, après contrôle de leur contenu. Les
+artefacts `testdata-*` restent des artefacts CI, sans pièce jointe à la release.
 
 ## Chantiers futurs identifiés
 
@@ -80,4 +83,4 @@ production des exécutables (l'AOT ne cross-compile pas).
 
 ---
 
-*Documentation à jour au commit `1fe36b8`.*
+*Documentation mise à jour pour ONLYOFFICE 10.0.0 (core 10.0.0.169).*
