@@ -4,7 +4,7 @@ Pipeline complet, identique sur les trois OS :
 
 ```
 1. fetch_onlyoffice_<os>     → x2t/bin/<os-arch>/ + x2t/sdkjs/   (télécharge la release officielle)
-2. build allfontsgen          → allfontsgen/build/bin/<os-arch>/  (compile depuis core-master)
+2. build allfontsgen          → allfontsgen/build/bin/<os-arch>/  (compile les sources vendored)
 3. generate polices           → AllFonts.js copié dans x2t/sdkjs/common/
 4. package_<os>               → src/assets.zip                    (x2t + sdkjs + allfontsgen + licences)
 5. dotnet publish (NativeAOT) → l'exécutable distribuable
@@ -14,8 +14,8 @@ Pipeline complet, identique sur les trois OS :
 Les étapes 2–3 ne sont nécessaires qu'une fois par machine (ou après une montée de
 version) : le binaire `allfontsgen` produit est réutilisé par les packagings suivants.
 
-Ce pipeline tourne aussi en CI sur les trois OS à chaque push (et alimente les releases
-sur les tags `v*`) : voir [08-maintenance.md](08-maintenance.md#ci). Pour builder à la
+Ce pipeline tourne aussi en CI sur les trois OS pour les PR, les pushes sur `main`
+et les tags `v*` : voir [08-maintenance.md](08-maintenance.md#ci). Pour builder à la
 main, suivre les sections ci-dessous.
 
 ## Prérequis
@@ -25,10 +25,10 @@ main, suivre les sections ci-dessous.
 | SDK .NET (10+) | ✔ | ✔ | ✔ |
 | Toolchain C++ (NativeAOT + allfontsgen) | Visual Studio 2019+ workload C++ | Xcode Command Line Tools | `gcc`/`g++` ou clang |
 | Divers | PowerShell 5.1+ | `zsh` (inclus) | `bash`, `python3`, `dpkg-deb` |
-| `core-master/` à la racine | ✔ (pour compiler allfontsgen) | ✔ | ✔ |
 
-`core-master/` = checkout des sources <https://github.com/ONLYOFFICE/core> au tag indiqué
-dans [`VERSIONS`](../VERSIONS) (non versionné ici).
+Les sources nécessaires à allfontsgen sont déjà versionnées dans `allfontsgen/src/`.
+Le checkout optionnel `core-master/`, au tag de [`VERSIONS`](../VERSIONS), sert à les
+rafraîchir lors des montées de version, pas à un build normal.
 
 ## macOS
 
@@ -93,8 +93,9 @@ pas de polices système. En dessous de glibc 2.34, seul le fallback JIT fonction
 
 - **NativeAOT ne cross-compile pas** : publier sur l'OS cible, avec sa toolchain native.
 - **Fallback JIT** sans toolchain native : `dotnet publish -p:PublishAot=false` produit
-  un single-file compressé sensiblement plus gros et nécessitant le runtime, mais
-  fonctionnel partout.
+  un single-file compressé sensiblement plus gros. `SelfContained=true` reste actif :
+  aucun runtime .NET installé séparément n’est nécessaire ; le RID et les dépendances
+  natives doivent toujours correspondre à la machine cible.
 - Le RID par défaut suit l'OS de build (`win-x64`/`osx-arm64`/`linux-x64`) ; `-r` pour
   forcer (ex. `-r osx-x64` sur un Mac Intel).
 
@@ -120,4 +121,4 @@ Les scripts vérifient la présence des JS obligatoires avant d'écrire, préser
 
 ---
 
-*Documentation à jour au commit `1fe36b8`.*
+*Mise à jour : 25 octobre 2026 — vérification des chemins, des prérequis et des livrables.*

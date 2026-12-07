@@ -43,6 +43,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
       - name: Cache ONLYOFFICE release download
         uses: actions/cache@v4
         with:
@@ -76,11 +80,12 @@ jobs:
         run: bash build/package_linux.sh
 
       - name: Publish (NativeAOT)
+        id: publish
         run: dotnet publish src/Abx2t.csproj -c Release
 
       - name: Install fonts for the smoke test (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -qy fonts-liberation
+        run: sudo apt-get update -q && sudo apt-get install -qy fonts-liberation poppler-utils
 
       - name: Smoke test (Windows)
         if: runner.os == 'Windows'
@@ -90,6 +95,34 @@ jobs:
       - name: Smoke test (Unix)
         if: runner.os != 'Windows'
         run: bash build/smoke_test.sh ${{ matrix.exe }}
+
+      - name: Original document corpus (offline, known content issues reported)
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ "${{ runner.os }}" == Linux ]]; then extra+=(--require-pdf-tools); fi
+          python build/corpus_test.py --exe '${{ matrix.exe }}' --offline --allow-known-content-issues "${extra[@]}" --output testdata
+
+      - name: Missing font and manually added font
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        run: python build/font_test.py --exe ${{ matrix.exe }} --output testdata
+
+      - name: CLI, batch and script regression tests
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ "${{ runner.os }}" != Windows ]]; then extra+=(--test-timeout); fi
+          python build/cli_test.py --exe '${{ matrix.exe }}' "${extra[@]}" --output testdata
+
+      - name: Upload test outputs and diagnostics
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: testdata-${{ matrix.platform }}
+          path: testdata/
+          if-no-files-found: error
 
       - name: Assemble distribution zip
         shell: bash
@@ -114,10 +147,20 @@ jobs:
           esac
           echo "DIST_NAME=$name" >> "$GITHUB_ENV"
 
+      - name: Verify minimal release contents
+        shell: bash
+        run: |
+          python build/check_doc_links.py
+          python build/test_distribution.py
+          exe_name=$(basename '${{ matrix.exe }}')
+          python build/check_distribution.py --archive "dist/$DIST_NAME.zip" --executable-name "$exe_name" --assets src/assets.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.DIST_NAME }}
-          path: dist/*
+          path: |
+            dist/${{ env.DIST_NAME }}.zip
+            dist/${{ env.DIST_NAME }}.zip.sha256
           if-no-files-found: error
 
       - name: Attach to the GitHub release (tag builds)
@@ -129,4 +172,4 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           gh release view "$tag" >/dev/null 2>&1 || \
             gh release create "$tag" --title "AbX2T $tag" --generate-notes || true
-          gh release upload "$tag" dist/* --clobber
+          gh release upload "$tag" "dist/$DIST_NAME.zip" "dist/$DIST_NAME.zip.sha256" --clobber

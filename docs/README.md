@@ -2,7 +2,13 @@
 
 Documentation unique du projet : tout ce qu'il faut pour comprendre, utiliser,
 construire et maintenir AbX2T se trouve dans ce dossier. Les README ailleurs dans le
-dépôt ne sont que des pointeurs vers ici.
+dépôt donnent aussi les instructions propres à chaque composant et au corpus de tests.
+
+## Parcours
+
+- **Utiliser** : [convertir un document, gérer les polices et les erreurs](02-utilisation.md).
+- **Contribuer** : [construire le programme](04-build.md), puis [exécuter les tests et comparer les fichiers](../testdata/README.md).
+- **Livrer** : [contenu minimal des releases](09-livraison.md), puis [maintenance](08-maintenance.md).
 
 ## Sommaire
 
@@ -17,14 +23,14 @@ dépôt ne sont que des pointeurs vers ici.
 | [06-performances.md](06-performances.md) | Ordres de grandeur de poids et de vitesse | Tout le monde |
 | [07-licences.md](07-licences.md) | AGPLv3, attribution ONLYOFFICE, conformité | Tout le monde |
 | [08-maintenance.md](08-maintenance.md) | Monter de version, releases/tags, veille sécurité, chantiers futurs | Mainteneurs |
+| [09-livraison.md](09-livraison.md) | Contrat de livraison, exclusions, contrôles et mesures de taille | Mainteneurs |
 
 ## Conventions
 
-- **Pas de chiffres exacts** pour les tailles et durées : des ordres de grandeur, qui
-  ne périment pas à chaque version du bundle.
-- **Footer de version** : chaque fichier se termine par *« Documentation à jour au
-  commit `xxxxxxx` »* — l'état du dépôt que le fichier décrit. Si le code a beaucoup
-  bougé depuis ce commit, la doc est peut-être en retard.
+- Donner des ordres de grandeur pour les usages courants. Les mesures exactes doivent
+  préciser version, plateforme et méthode afin de rester interprétables.
+- **État de vérification** : indiquer un commit ou une date et le périmètre relu.
+  Ne pas actualiser cette mention sans vérifier les commandes et affirmations concernées.
 - La version du bundle ONLYOFFICE n'est jamais écrite en dur ici : voir
   [`VERSIONS`](../VERSIONS).
 
@@ -39,4 +45,4 @@ une distribution LaTeX). Sans pandoc, le script explique quoi installer.
 
 ---
 
-*Documentation à jour au commit `1fe36b8`.*
+*Mise à jour : 25 octobre 2026 — vérification des chemins, des prérequis et des livrables.*
